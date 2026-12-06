@@ -3694,6 +3694,61 @@ address and the marker page bytes during a normal LUT import, then reuses
 that exact buffer and call sequence. A settings-carrier approach is the
 alternative if the marker page cannot be rewritten safely.
 
+---
+
+## 2026-12-06 - GM1 SD-card loader probe
+
+**Phase:** Phase 4 - runtime loader
+**Build/package:** `slider-package-20261206T065801Z`, package SHA-256
+`92184c89d220829960b2cbd0f96f1af770abc6398f784682beb1b8bc21d4d4a4`
+**Camera state:** DMC-GM1, B9 base; probe prepared for test
+
+NOVA's architecture (one-time loader firmware, payload from the SD card in
+RAM) is the right direction for the GM1, but NOVA itself is ARMv7 and cannot
+be ported to the GM1's MN103/AM33 firmware. This probe is the first GM1 step:
+prove that the native SD file API can be called from the LUT adjustment entry.
+
+### Probe
+
+- once per boot, state byte `0xb30017f0`;
+- open `A:\GM1LDR.CUB` with the native file API at `0x407b40b9`;
+- read 16 bytes with `0x407b4153`;
+- close with `0x407b41df`;
+- log the open/read result and first word at `0xb30017f0..0xb30017ff`;
+- no payload execution, no flash write;
+- C3 marker save disabled; marker validator patch retained so the previously
+  written bank still loads.
+
+The file API is the same one the LUT importer uses: object size 32 bytes,
+8.3 FAT path, `.cub`/`.vlt` extension accepted.
+
+### Package
+
+- `work/opacity-native/slider-package-20261206T065801Z/GM1__V11.bin`
+- package `92184c89...d4a4`;
+- program `57f819ed...5a3f`;
+- B9 restore `85792aba...4bfd3`.
+
+### Test file
+
+- `work/sd-loader/GM1LDR.CUB`, 64 bytes, SHA-256
+  `c8bba6cf3a8a1bd067ba01b9a7d4a99d73a0d2fc3e816b5e691a215b78bb11e0`;
+- `GML1` magic, version 1, size 64, ASCII `NOVA-GM1-PROBE` at +16;
+- copy to the root of the 16 GB FAT32 card.
+
+### Test
+
+1. Flash the probe package; verify the package hash.
+2. Swap to the FAT32 card with `GM1LDR.CUB`.
+3. Enter the LUT adjustment page.
+4. Read the trace with `work/dump_draw_state.py`.
+5. Expected: state 1, open result 0, read result 16, first word `0x314c4d47`.
+
+If it works, the next build loads a payload at `0x70800000` through the
+uncached alias `0xb0800000`, verifies a header/CRC, and calls the payload
+entry. If the probe fails or freezes, move the hook to the LUT import action
+or the card-mount path.
+
 
 ---
 
