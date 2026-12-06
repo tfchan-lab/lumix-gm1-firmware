@@ -3699,9 +3699,9 @@ alternative if the marker page cannot be rewritten safely.
 ## 2026-12-06 - GM1 SD-card loader probe
 
 **Phase:** Phase 4 - runtime loader
-**Build/package:** `slider-package-20261206T065801Z`, package SHA-256
-`92184c89d220829960b2cbd0f96f1af770abc6398f784682beb1b8bc21d4d4a4`
-**Camera state:** DMC-GM1, B9 base; probe prepared for test
+**Build/package:** `slider-package-20261206T093954Z`, package SHA-256
+`db0c6a1cf299cf2a68abe35c07bfddc6fdbb56bd34ca39eff03b3563073159e5`
+**Camera state:** DMC-GM1, B9 base; second probe prepared for test
 
 NOVA's architecture (one-time loader firmware, payload from the SD card in
 RAM) is the right direction for the GM1, but NOVA itself is ARMv7 and cannot
@@ -3711,7 +3711,7 @@ prove that the native SD file API can be called from the LUT adjustment entry.
 ### Probe
 
 - once per boot, state byte `0xb30017f0`;
-- open `A:\GM1LDR.CUB` with the native file API at `0x407b40b9`;
+- open `A:\GM1LDR.VLT` with the native file API at `0x407b40b9`;
 - read 16 bytes with `0x407b4153`;
 - close with `0x407b41df`;
 - log the open/read result and first word at `0xb30017f0..0xb30017ff`;
@@ -3720,18 +3720,26 @@ prove that the native SD file API can be called from the LUT adjustment entry.
   written bank still loads.
 
 The file API is the same one the LUT importer uses: object size 32 bytes,
-8.3 FAT path, `.cub`/`.vlt` extension accepted.
+8.3 FAT path, `.cube`/`.vlt` extension accepted.
+
+### First probe result
+
+The first package (`slider-package-20261206T065801Z`) used
+`A:\GM1LDR.CUB`. On the GM1 the trace was state `1`, open result
+`0xffffffff` (-1), read result `0`. The native path validator accepts
+`.cube` and `.vlt` only; `.cub` is rejected before the file is opened.
+Rebuilt with `A:\GM1LDR.VLT`, which is also 8.3-safe.
 
 ### Package
 
-- `work/opacity-native/slider-package-20261206T065801Z/GM1__V11.bin`
-- package `92184c89...d4a4`;
-- program `57f819ed...5a3f`;
+- `work/opacity-native/slider-package-20261206T093954Z/GM1__V11.bin`
+- package `db0c6a1c...59e5`;
+- program `328edad7...9d2f`;
 - B9 restore `85792aba...4bfd3`.
 
 ### Test file
 
-- `work/sd-loader/GM1LDR.CUB`, 64 bytes, SHA-256
+- `work/sd-loader/GM1LDR.VLT`, 64 bytes, SHA-256
   `c8bba6cf3a8a1bd067ba01b9a7d4a99d73a0d2fc3e816b5e691a215b78bb11e0`;
 - `GML1` magic, version 1, size 64, ASCII `NOVA-GM1-PROBE` at +16;
 - copy to the root of the 16 GB FAT32 card.
@@ -3739,7 +3747,7 @@ The file API is the same one the LUT importer uses: object size 32 bytes,
 ### Test
 
 1. Flash the probe package; verify the package hash.
-2. Swap to the FAT32 card with `GM1LDR.CUB`.
+2. Swap to the FAT32 card with `GM1LDR.VLT`.
 3. Enter the LUT adjustment page.
 4. Read the trace with `work/dump_draw_state.py`.
 5. Expected: state 1, open result 0, read result 16, first word `0x314c4d47`.

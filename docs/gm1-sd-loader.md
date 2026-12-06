@@ -18,7 +18,7 @@ The B9 LUT module already enters the LUT adjustment page through
 `op_title_seed` (hook `0x4010ab73`). The probe adds one call at that point:
 
 1. once per boot (state byte `0xb30017f0`);
-2. open `A:\GM1LDR.CUB` with the native file API;
+2. open `A:\GM1LDR.VLT` with the native file API;
 3. read the first 16 bytes;
 4. close the file;
 5. log the results in the LUT library tail.
@@ -34,7 +34,11 @@ No payload is executed and no flash is written.
 | close | `0x407b41df` | `A0` object |
 
 The object is zeroed before open. The path must be a FAT path such as
-`A:\GM1LDR.CUB`; the stock validator accepts `.cub` and `.vlt` extensions.
+`A:\GM1LDR.VLT`; the stock validator accepts `.cube` and `.vlt` extensions, and `.vlt` is 8.3-safe.
+
+The first probe used `A:\GM1LDR.CUB` and returned open result `-1`. The
+native path validator does not accept `.cub`; it accepts `.cube` and `.vlt`
+only. The probe now uses `GM1LDR.VLT`.
 
 ### Trace addresses
 
@@ -47,9 +51,9 @@ The object is zeroed before open. The path must be a FAT path such as
 
 ## Probe package
 
-- `work/opacity-native/slider-package-20261206T065801Z/GM1__V11.bin`
-- package SHA-256 `92184c89d220829960b2cbd0f96f1af770abc6398f784682beb1b8bc21d4d4a4`
-- program component `57f819ed93b89010c049de0c8786bc1c9a1593881f2bb69dd66fd2c3b8555a3f`
+- `work/opacity-native/slider-package-20261206T093954Z/GM1__V11.bin`
+- package SHA-256 `db0c6a1cf299cf2a68abe35c07bfddc6fdbb56bd34ca39eff03b3563073159e5`
+- program component `328edad7dcbfbf672cdb3323c59cc1ae083092d77de3eac239fe3e1d47f89d2f`
 - B9 restore `85792aba1fbd283427dd89d1ba8b13d7f968f1de279f840bdbfc0f203f24bfd3`
 
 The C3 marker save is disabled in this package. The marker validator patch is
@@ -57,7 +61,7 @@ retained so a bank written by the failed C3 test can still load.
 
 ## Test file
 
-`work/sd-loader/GM1LDR.CUB` (64 bytes, SHA-256
+`work/sd-loader/GM1LDR.VLT` (64 bytes, SHA-256
 `c8bba6cf3a8a1bd067ba01b9a7d4a99d73a0d2fc3e816b5e691a215b78bb11e0`).
 
 Header:
@@ -73,7 +77,7 @@ Copy it to the root of the 16 GB FAT32 card with an 8.3 name.
 ## Test procedure
 
 1. Flash the probe package from the 128 GB card as usual; verify the hash.
-2. Swap to the 16 GB FAT32 card with `GM1LDR.CUB` in the root.
+2. Swap to the 16 GB FAT32 card with `GM1LDR.VLT` in the root.
 3. Enter the LUT adjustment page (Setup -> LUT Library -> adjust).
 4. Read the trace with `work/dump_draw_state.py` through service USB.
 5. Expected: state `1`, open result `0`, read result `16`, first word
