@@ -3843,6 +3843,47 @@ code from RAM without writing flash. The next steps are:
 3. install runtime hooks from the payload instead of flashing a new module
    for every experiment.
 
+---
+
+## 2026-12-06 - Per-cell blend persistence works; B9 held-key traversal fault
+
+**Phase:** Phase 4 - settings carrier
+**Build/package:** `slider-package-20261206T125616Z`, package SHA-256
+`f9cb0caaa533044ce4cbde22c908c8ca9913cda38e61d1fd6fac3b1691588b44`
+**Camera state:** DMC-GM1, B9 base
+
+### Persistence result
+
+The per-cell settings carrier works:
+
+- magic `0x5a` at `0x7000d7bc`, ten values at `0x7000d7bd..0x7000d7c6`;
+- LUT A set to 50 and LUT B set to 70 stayed independent;
+- both values survived a power cycle;
+- no LUT bank marker writes.
+
+### Traversal fault
+
+Holding left or right in the profile/LUT list crashes at the stock/LUT
+boundaries:
+
+- holding right: Portrait -> Custom (and after wrapping through the LUTs);
+- holding left: Vivid -> Standard (and the reverse wrap);
+- single-step traversal is stable through many loops;
+- the same fault reproduces on the stock B9 release `85792aba`, so it is
+  **pre-existing in B9**, not caused by the settings carrier, cache gates or
+  SD loader.
+
+The crash resets the LUT library/context to Standard and zeroes the tail
+traces. It is a held-key race in the B9 adoption/draw path, not a persistence
+regression.
+
+### Next
+
+- Restore the per-cell persistence build for normal use.
+- If the held-key traversal fault is to be fixed, instrument the B9
+  adoption/draw hooks with a stable trace ring and add a reentrancy/busy
+  guard; do not conflate it with persistence.
+
 
 ---
 
