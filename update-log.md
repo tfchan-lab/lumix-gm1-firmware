@@ -3875,7 +3875,8 @@ boundaries:
 
 The crash resets the LUT library/context to Standard and zeroes the tail
 traces. It is a held-key race in the B9 adoption/draw path, not a persistence
-regression.
+regression. The camera returns to preview; re-entering the adjustment menu is
+enough, no power-cycle is needed. Traverse one step at a time.
 
 ### Next
 
@@ -3911,7 +3912,8 @@ Known bug from B9: holding the left/right direction button in the
 profile/LUT list crashes at the stock/LUT boundaries (right: Portrait ->
 Custom; left: Vivid -> Standard). Single-step traversal is stable. The same
 crash reproduces on B9, so it is pre-existing and not a persistence
-regression. Workaround: traverse one step at a time.
+regression. The camera returns to preview; no power-cycle is needed. Re-enter
+the adjustment menu and continue one step at a time.
 
 The SD payload loader code is present but not called in this release. The
 LUT row label still reads `Contrast`.

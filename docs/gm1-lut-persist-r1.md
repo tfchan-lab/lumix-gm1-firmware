@@ -71,8 +71,10 @@ back to the preview at the stock/LUT boundaries:
   fault, not a persistence regression.
 
 **Workaround:** traverse the profile/LUT list one step at a time; do not hold
-the direction button in that list. If the crash happens, power-cycle. The LUT
-context may return to Standard; reselect the LUT style.
+the direction button in that list. If the crash happens, the camera returns to
+preview; no power-cycle is needed. Re-enter the adjustment menu and continue
+one step at a time. The LUT context may return to Standard; reselect the LUT
+style if needed.
 
 ## Known limitations
 
