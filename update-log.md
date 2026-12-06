@@ -3884,6 +3884,48 @@ regression.
   adoption/draw hooks with a stable trace ring and add a reentrancy/busy
   guard; do not conflate it with persistence.
 
+---
+
+## 2026-12-06 - Release gm1-lut-persist-r1
+
+**Phase:** Phase 4 - settings carrier
+**Build/package:** `slider-package-20261206T125616Z`, package SHA-256
+`f9cb0caaa533044ce4cbde22c908c8ca9913cda38e61d1fd6fac3b1691588b44`
+**Camera state:** DMC-GM1, B9 base
+**Release note:** `docs/gm1-lut-persist-r1.md`
+**Tag:** `gm1-lut-persist-r1`
+
+r1 is the first persistence release. It adds per-cell blend persistence
+through the camera's backup settings block:
+
+- magic `0x5a` at `0x7000d7bc`, ten values at `0x7000d7bd..0x7000d7c6`;
+- init seeds 100 if the magic is absent, reads per-cell values;
+- a slider change writes only the current cell;
+- the camera's normal settings save persists the block;
+- no LUT bank or marker writes.
+
+Tested: LUT A=50 and LUT B=70 stayed independent and both survived a power
+cycle.
+
+Known bug from B9: holding the left/right direction button in the
+profile/LUT list crashes at the stock/LUT boundaries (right: Portrait ->
+Custom; left: Vivid -> Standard). Single-step traversal is stable. The same
+crash reproduces on B9, so it is pre-existing and not a persistence
+regression. Workaround: traverse one step at a time.
+
+The SD payload loader code is present but not called in this release. The
+LUT row label still reads `Contrast`.
+
+### Package
+
+- `work/opacity-native/slider-package-20261206T125616Z/GM1__V11.bin`
+- package `f9cb0caa...8b44`;
+- program `aa9b13a7...d7a7`;
+- guires `9fa9f03c...e321`;
+- program2 `21b5cdae...cbc`;
+- B9 restore `85792aba...4bfd3`;
+- stock restore `cad4ea27...c007`.
+
 
 ---
 
@@ -3893,6 +3935,7 @@ Track every prepared build that reaches the camera. Never reuse a hash for a dif
 
 | Date | Build name | Purpose | Package SHA-256 | Camera result | Log entry |
 |---|---|---|---|---|---|
+| 2026-12-06 | GM1 LUT persist r1 | per-cell blend persistence | f9cb0caaa533044ce4cbde22c908c8ca9913cda38e61d1fd6fac3b1691588b44 | persistence works; held-key traversal bug | 2026-12-06 release entry |
 | — | — | — | — | — | — |
 
 ---
