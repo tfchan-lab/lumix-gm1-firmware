@@ -3730,6 +3730,10 @@ The first package (`slider-package-20261206T065801Z`) used
 `.cube` and `.vlt` only; `.cub` is rejected before the file is opened.
 Rebuilt with `A:\GM1LDR.VLT`, which is also 8.3-safe.
 
+The `.VLT` probe then succeeded on the GM1: state `1`, open result `0`,
+read result `0x10`, first word `0x314c4d47` (`GML1`). The native SD file API
+is usable from the adjustment-page UI context.
+
 ### Package
 
 - `work/opacity-native/slider-package-20261206T093954Z/GM1__V11.bin`
@@ -3756,6 +3760,61 @@ If it works, the next build loads a payload at `0x70800000` through the
 uncached alias `0xb0800000`, verifies a header/CRC, and calls the payload
 entry. If the probe fails or freezes, move the hook to the LUT import action
 or the card-mount path.
+
+---
+
+## 2026-12-06 - GM1 SD-card payload loader
+
+**Phase:** Phase 4 - runtime loader
+**Build/package:** `slider-package-20261206T100842Z`, package SHA-256
+`645e34671ff4d4c14d5a0bdbc364633e59dafa54f2095ed7498ca1d426b9b5bc`
+**Camera state:** DMC-GM1, B9 base; payload loader prepared for test
+
+After the `.VLT` file-API probe succeeded, the loader was extended:
+
+- read the file into the uncached RAM alias `0xb0d00000`;
+- verify the 32-byte header: `GML1`, version 1, size, entry offset, CRC32;
+- call the entry at `0xb0d00000 + entry` with `calls`/`rets`;
+- the payload executes from the uncached alias and returns.
+
+The first payload is a 16-byte test at `0xb0d00020`:
+
+- writes `0x314d4750` to `0xb30017c4`;
+- returns via `rets`.
+
+### Trace
+
+- `0xb30017c4` payload heartbeat;
+- `0xb30017c8` expected CRC;
+- `0xb30017cc` actual CRC;
+- `0xb30017d0` payload result;
+- `0xb30017d4` entry address;
+- `0xb30017d8` file size;
+- `0xb30017f0` state;
+- `0xb30017f4` open result;
+- `0xb30017f8` read result;
+- `0xb30017fc` first word.
+
+### Payload file
+
+- `work/sd-loader/GM1LDR.VLT`, 48 bytes;
+- SHA-256 `ce32d1d7391329f8c179e0a574a9c6e4d63bdb97ff32ed96d576d6ca687905b9`;
+- expected CRC32 `0xaccaecef`;
+- header size 48, entry offset 32, payload at `0xb0d00020`.
+
+### Test
+
+1. Flash the loader package; verify the package hash.
+2. Swap to the FAT32 card with `GM1LDR.VLT`.
+3. Power-cycle and enter an adjustment page.
+4. Read the trace with `work/sd-loader/read_probe.py`.
+
+Expected: state `1`, open `0`, read `0x30`, first word `0x314c4d47`,
+expected CRC `0xaccaecef`, actual CRC `0xaccaecef`, heartbeat `0x314d4750`,
+payload result `0`.
+
+If the payload crashes, remove the FAT32 card and power-cycle; the loader
+will not find the file and the camera will boot normally.
 
 
 ---
