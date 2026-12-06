@@ -3816,6 +3816,33 @@ payload result `0`.
 If the payload crashes, remove the FAT32 card and power-cycle; the loader
 will not find the file and the camera will boot normally.
 
+---
+
+## 2026-12-06 - GM1 executes an SD-card payload
+
+**Phase:** Phase 4 - runtime loader
+**Build/package:** `slider-package-20261206T100842Z`, package SHA-256
+`645e34671ff4d4c14d5a0bdbc364633e59dafa54f2095ed7498ca1d426b9b5bc`
+**Camera state:** DMC-GM1, B9 base
+
+The payload loader executed the first SD-card payload on the GM1:
+
+- state `1`, open `0`, read `0x30`, first word `GML1`;
+- header size 48, entry `0xb0d00020`;
+- expected/actual CRC32 `0xaccaecef`;
+- payload heartbeat `0x314d4750` at `0xb30017c4`;
+- payload result `0`;
+- loader ran from the LUT adjustment page, once per boot.
+
+This proves the GM1 can read a file from the SD card, verify it, and execute
+code from RAM without writing flash. The next steps are:
+
+1. move the trigger from the adjustment page to a boot/card-mount path;
+2. give the payload a config file (`GM1.CFG`) so the blend value can live on
+   the card;
+3. install runtime hooks from the payload instead of flashing a new module
+   for every experiment.
+
 
 ---
 
